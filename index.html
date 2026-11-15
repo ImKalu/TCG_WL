@@ -50,7 +50,20 @@ layout: null
   {%- endif -%}
 {%- endfor -%}
 
-{%- assign og_image = '/assets/og.jpg' | absolute_url -%}
+{%- comment -%}
+  L'empreinte change à chaque construction : un navigateur ne peut pas
+  servir un ancien script avec une nouvelle page (cache GitHub Pages :
+  max-age=600 et aucune empreinte dans le nom des fichiers). Elle sert
+  aussi de version à la page elle-même, via data-rev.
+{%- endcomment -%}
+{%- assign rev = site.time | date: '%s' -%}
+
+{%- comment -%}
+  L'adresse porte la date de construction : WhatsApp conserve durablement
+  l'image associée à une URL, un nom de fichier inchangé lui suffirait à
+  servir éternellement l'ancienne vignette.
+{%- endcomment -%}
+{%- assign og_image = '/assets/og.jpg' | absolute_url | append: '?v=' | append: rev -%}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.title }}">
 <meta property="og:title" content="{{ site.title }} — {{ site.tagline }}">
@@ -84,12 +97,6 @@ layout: null
 <meta name="apple-mobile-web-app-title" content="White Lotus">
 {%- if back_url != "" %}
 <link rel="preload" as="image" href="{{ back_url }}">{% endif %}
-{%- comment -%}
-  L'empreinte change à chaque construction : un navigateur ne peut pas
-  servir un ancien script avec une nouvelle page (cache GitHub Pages :
-  max-age=600 et aucune empreinte dans le nom des fichiers).
-{%- endcomment -%}
-{%- assign rev = site.time | date: '%s' -%}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ rev }}">
 </head>
 

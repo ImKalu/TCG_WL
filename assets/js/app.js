@@ -41,8 +41,10 @@
   var pickEl  = document.getElementById('catFilter');
   var resetEl = document.getElementById('resetBtn');
   var subEl   = document.getElementById('boosterSub');
+  var labelEl = document.querySelector('.booster-label');
 
   var SUB_TEXT = subEl ? subEl.textContent : '';
+  var LABEL_TEXT = labelEl ? labelEl.textContent : '';
   var filter = '';                      // '' = toutes les catégories
 
   /* ── Collection conservée ────────────────────────────────────── */
@@ -76,6 +78,14 @@
   }
 
   function isOwned(card) { return owned.indexOf(card.id) !== -1; }
+
+  /* On compte parmi les cartes existantes, et non la longueur du stockage :
+     celui-ci peut garder le repère d'une carte retirée du site.          */
+  function isComplete() {
+    var n = 0;
+    for (var i = 0; i < CARDS.length; i++) if (isOwned(CARDS[i])) n++;
+    return n >= CARDS.length;
+  }
 
   function addOwned(card) {
     if (isOwned(card)) return false;
@@ -168,6 +178,7 @@
     }
 
     refreshFlow();   // le tri change la file : il faut la remesurer
+    paintBooster();  // la dernière carte obtenue change l'état du bouton
   }
 
   /* ── Construction du lecteur ─────────────────────────────────── */
@@ -570,36 +581,49 @@
   function startCooldown() {
     nextAt = Date.now() + COOLDOWN_MS;
     try { window.localStorage.setItem(NEXT_KEY, String(nextAt)); } catch (e) {}
-    paintCooldown();
+    paintBooster();
   }
 
   function clearCooldown() {
     nextAt = 0;
     try { window.localStorage.removeItem(NEXT_KEY); } catch (e) {}
-    paintCooldown();
+    paintBooster();
   }
 
-  function paintCooldown() {
-    var ms = remaining();
+  /* Le bouton dit trois choses selon l'état : prêt, en attente, ou
+     terminé. Une fois l'album complet il ne promet plus rien, car il n'a
+     plus rien à donner — il repiocherait des cartes déjà obtenues.      */
+  function paintBooster() {
+    var fini = isComplete();
+    var ms = fini ? 0 : remaining();
     var sec = Math.ceil(ms / 1000);
 
-    if (boosterBtn) boosterBtn.disabled = ms > 0;
+    if (boosterBtn) {
+      boosterBtn.disabled = fini || ms > 0;
+      boosterBtn.classList.toggle('done', fini);
+    }
+    if (labelEl) labelEl.textContent = fini ? 'Collection complète' : LABEL_TEXT;
     if (subEl) {
-      subEl.textContent = ms > 0 ? 'Prochain booster dans ' + sec + ' s' : SUB_TEXT;
-      subEl.classList.toggle('cooling', ms > 0);
+      subEl.textContent = fini
+        ? 'Réinitialisez pour tout rouvrir'
+        : (ms > 0 ? 'Prochain booster dans ' + sec + ' s' : SUB_TEXT);
+      subEl.classList.toggle('cooling', !fini && ms > 0);
     }
     if (againBtn) {
-      againBtn.disabled = ms > 0;
-      againBtn.textContent = ms > 0 ? 'Encore ' + sec + ' s' : 'Un autre booster';
+      againBtn.disabled = fini || ms > 0;
+      againBtn.textContent = fini
+        ? 'Collection complète'
+        : (ms > 0 ? 'Encore ' + sec + ' s' : 'Un autre booster');
     }
 
     // Un seul minuteur, qui ne tourne que pendant l'attente.
-    if (ms > 0 && !ticker) ticker = setInterval(paintCooldown, 500);
-    else if (ms <= 0 && ticker) { clearInterval(ticker); ticker = null; }
+    if (!fini && ms > 0 && !ticker) ticker = setInterval(paintBooster, 500);
+    else if ((fini || ms <= 0) && ticker) { clearInterval(ticker); ticker = null; }
   }
 
   function openBooster() {
-    if (remaining() > 0) { paintCooldown(); return; }
+    if (isComplete()) { paintBooster(); return; }
+    if (remaining() > 0) { paintBooster(); return; }
     // On tire d'abord parmi les cartes manquantes : la collection avance
     // à chaque booster. Une fois complète, on repioche au hasard.
     var pool = shuffle(CARDS.filter(function (c) { return !isOwned(c); }));
@@ -616,7 +640,7 @@
   // et le site avoir été reconstruit entre-temps.
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
-    paintCooldown();
+    paintBooster();
     checkRev();
   });
 
@@ -831,6 +855,6 @@
 
   paintHome();
   setView(flowOn, false);
-  paintCooldown();
+  paintBooster();
   checkRev();
 })();

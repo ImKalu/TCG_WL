@@ -17,6 +17,11 @@ Une case fermée ne coûte aucun téléchargement : les vingt et quelques cases
 pointent toutes vers le même `dos.jpg`, déjà préchargé. Une première visite
 ne récupère donc qu'une seule image de carte.
 
+Une fois les cartes toutes obtenues, le bouton cesse de promettre : il
+affiche **« Collection complète »** et s'éteint, en doré. Il n'aurait plus
+rien à donner — il repiocherait parmi les cartes déjà possédées. La remise à
+zéro le ranime.
+
 Un **délai d'une minute** sépare deux boosters : le bouton s'éteint et affiche
 le temps restant. Le tout premier booster est immédiat. Le délai est retenu
 comme une date d'échéance et non comme un décompte, donc fermer l'onglet ou
@@ -132,7 +137,9 @@ python3 tools/icones.py
 ```
 
 La vignette WhatsApp (`assets/og.jpg`) est à part : c'est une composition
-avec le titre et des cartes, elle ne se regénère pas automatiquement.
+avec le titre et des cartes, refaite à la main quand elle vieillit. Son
+adresse porte la date de construction (`og.jpg?v=…`), faute de quoi WhatsApp
+continuerait de servir indéfiniment la version qu'il a mise en cache.
 
 ### Poids des images
 
@@ -155,23 +162,29 @@ distante : une feuille de style et un fichier JavaScript, tous deux locaux.
 | `manifest.webmanifest` | Installation sur l'écran d'accueil |
 | `assets/logo.png` | **Le logo, source unique** : tout le reste en découle |
 | `tools/icones.py` | Regénère l'en-tête, le favicon et les icônes |
+| `tools/apercu.py` | Fabrique l'aperçu local sans Jekyll |
+| `rev.txt` | Date de construction, lue par la page pour se rafraîchir |
 | `assets/icon-*.png` | Icônes de l'application, fabriquées par ce script |
 | `assets/og.jpg` | Vignette affichée par WhatsApp |
 | `_config.yml` | Titre, description, URL du site, dos des cartes |
 
 ## Aperçu local
 
-Jekyll n'est pas nécessaire pour vérifier la mise en page :
+Ruby et Jekyll ne sont pas nécessaires. Un script reproduit ce que Jekyll
+ferait de `index.html` — listing des cartes, noms dérivés, catégories — et
+écrit `preview.html`, qui charge les vrais CSS et JS :
 
 ```bash
-python3 -m http.server 8777
+python3 tools/apercu.py
 ```
-
-Pour une construction fidèle (y compris le listing Jekyll) :
 
 ```bash
-bundle exec jekyll serve
+python3 -m http.server 4173
 ```
+
+La page est alors sur `http://localhost:4173/preview.html`. Les fichiers
+produits (`preview.html`, `preview.webmanifest`, `preview-rev.txt`) sont
+ignorés par Git.
 
 ## À retenir si vous changez l'adresse du site
 

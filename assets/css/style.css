@@ -134,6 +134,17 @@ body.is-locked{ overflow:hidden; }
 .booster-btn[disabled] .booster-label{ color:var(--blanc-doux); opacity:.55; }
 .booster-btn[disabled] .booster-shine{ display:none; }
 .booster-sub.cooling{ color:var(--or); opacity:.9; }
+
+/* Collection complète : le bouton n'est plus une promesse mais un constat.
+   Il reste éteint, mais doré — c'est un trophée, pas une panne.        */
+.booster-btn.done{
+  border-color:rgba(212,175,55,.5);
+  background:
+    linear-gradient(180deg, rgba(212,175,55,.2), rgba(212,175,55,.05)),
+    var(--encre);
+}
+.booster-btn.done .booster-label{ color:var(--or-clair); opacity:1; }
+.booster-btn.done .booster-sub{ color:var(--or); opacity:.85; }
 @media (hover:hover){
   .booster-btn:hover{
     border-color:var(--or);
